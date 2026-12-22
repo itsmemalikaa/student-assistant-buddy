@@ -23,7 +23,7 @@ Aplikasi dasar (tugas, jadwal, keuangan, penyimpanan lokal) dibuat pada Bab 1–
 
 | Ketentuan | Implementasi | Lokasi |
 |---|---|---|
-| API berbeda dari demo kelas | Open Library (demo kelas: PokeAPI, Open Library, Random User) | — |
+| Satu API berbeda dari demo utama | **Open Library** (pilihan proyek tambahan di slide). Demo utama di kelas: DummyJSON, JSONPlaceholder, Open-Meteo | — |
 | Request GET | `GET https://openlibrary.org/search.json?q=...&limit=20` | `lib/services/book_service.dart` |
 | Model data | `Book` + `Book.fromJson` | `lib/models/book.dart` |
 | Data ditampilkan | Grid hasil pencarian | `lib/screens/book_search_screen.dart` |
@@ -33,7 +33,7 @@ Aplikasi dasar (tugas, jadwal, keuangan, penyimpanan lokal) dibuat pada Bab 1–
 | Service layer terpisah | `BookService` (HTTP + penanganan error), UI tidak memanggil `http` langsung | `lib/services/` |
 | Git / GitHub | Repo ini beserta riwayat commit | — |
 | README | Dokumen ini | `README.md` |
-| Postman collection | 2 request (hasil ada, hasil kosong) + test otomatis | `docs/postman/open_library.postman_collection.json` |
+| Postman collection | 4 request (sukses, query parameter, hasil kosong, error 4xx) + test otomatis + environment | `docs/postman/` |
 | Penjelasan kode | Alur data, model, service, state | `docs/penjelasan_open_library.md`, `docs/penjelasan_bab06.md` |
 
 ## Alur Data
@@ -75,10 +75,18 @@ Android memerlukan izin internet (`INTERNET`) yang sudah ada di `AndroidManifest
 
 ## Menguji dengan Postman
 
-1. Buka Postman → **Import** → pilih `docs/postman/open_library.postman_collection.json`.
-2. Jalankan request **Cari buku** (harus status **200** dan `docs` tidak kosong).
-3. Jalankan **Cari buku - hasil kosong** (status **200**, `docs` kosong) untuk skenario empty state.
-4. Lihat tab **Test Results** untuk bukti lulus.
+1. Postman → **Import** → pilih dua file di `docs/postman/`: `open_library.postman_collection.json` dan `open_library.postman_environment.json`.
+2. Pilih environment **Open Library** (kanan atas), variabel `base_url` = `https://openlibrary.org`.
+3. Jalankan request satu per satu, atau klik **Run collection** untuk menjalankan semuanya.
+
+| Request | Yang dibuktikan |
+|---|---|
+| 1. Cari buku | GET sukses: status 200, JSON, `numFound`, `docs` tidak kosong, `title` ada |
+| 2. Query parameter | `limit` dan `fields` bekerja (hasil ≤ 5) |
+| 3. Hasil kosong | Status 200 tetapi `docs` kosong (dasar *empty state* di aplikasi) |
+| 4. Path tidak ada | Status 4xx (dasar *error state* + retry di aplikasi) |
+
+Bukti pengujian: screenshot tab **Test Results** tiap request atau hasil **Run collection**.
 
 ## Deploy
 
